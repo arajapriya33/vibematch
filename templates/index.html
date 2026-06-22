@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeMatch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #07070f;
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .page { max-width: 660px; margin: 0 auto; }
+    .hero { text-align: center; padding: 36px 0 32px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1a1030; border: 1px solid #3d2080;
+      border-radius: 20px; padding: 5px 14px;
+      font-size: 12px; color: #a78bfa; margin-bottom: 20px; letter-spacing: .3px;
+    }
+    .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #a78bfa; }
+    h1 { font-size: 42px; font-weight: 700; line-height: 1.15; margin-bottom: 12px; }
+    h1 .grad {
+      background: linear-gradient(135deg, #a78bfa, #f472b6, #fb923c);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .sub { color: #666; font-size: 15px; line-height: 1.7; max-width: 440px; margin: 0 auto 32px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 32px; }
+    .stat { background: #0d0d1e; border: 1px solid #1a1a30; border-radius: 14px; padding: 16px; text-align: center; }
+    .stat-num {
+      font-size: 24px; font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .stat-lbl { font-size: 11px; color: #555; margin-top: 4px; letter-spacing: .5px; }
+    .card { background: #0f0f1e; border: 1px solid #1e1e3a; border-radius: 20px; padding: 32px; }
+    .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #444; margin-bottom: 16px; font-weight: 500; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .chip-wrap input[type="checkbox"] { display: none; }
+    .chip-wrap label {
+      display: block; padding: 8px 16px; border-radius: 22px;
+      border: 1px solid #252540; font-size: 13px; color: #777;
+      cursor: pointer; background: #0a0a18; transition: all .15s; user-select: none;
+    }
+    .chip-wrap input:checked + label { background: #2d1b69; border-color: #7c3aed; color: #c4b5fd; }
+    .chip-wrap label:hover { border-color: #7c3aedaa; color: #a78bfa; }
+    .divider { height: 1px; background: #181830; margin: 24px 0; }
+    textarea {
+      width: 100%; background: #0a0a18; border: 1px solid #252540;
+      border-radius: 12px; color: #f0f0f0; font-size: 14px;
+      padding: 14px 16px; min-height: 80px; font-family: 'Inter', sans-serif;
+      line-height: 1.6; resize: vertical; outline: none; transition: border-color .15s;
+    }
+    textarea:focus { border-color: #7c3aed; }
+    textarea::placeholder { color: #333; }
+    .error {
+      background: #1c0808; border: 1px solid #3b1010;
+      color: #f87171; padding: 12px 16px; border-radius: 10px;
+      margin-bottom: 20px; font-size: 13px;
+    }
+    .btn {
+      width: 100%; padding: 15px; margin-top: 24px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      font-family: 'Inter', sans-serif; letter-spacing: .3px;
+      transition: opacity .2s, transform .1s;
+    }
+    .btn:hover { opacity: .88; }
+    .btn:active { transform: scale(.98); }
+    .hint { font-size: 12px; color: #333; margin-top: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div class="badge"><span class="badge-dot"></span> AI-Powered Recommendations</div>
+      <h1>Find your next<br><span class="grad">obsession</span></h1>
+      <p class="sub">Tell us your mood and interests — we'll match you with the perfect movies, series, books, and music.</p>
+      <div class="stats">
+        <div class="stat"><div class="stat-num">4</div><div class="stat-lbl">Categories</div></div>
+        <div class="stat"><div class="stat-num">12</div><div class="stat-lbl">Picks per search</div></div>
+        <div class="stat"><div class="stat-num">AI</div><div class="stat-lbl">Powered</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      {% if error %}<div class="error">⚠ {{ error }}</div>{% endif %}
+
+      <form method="POST" action="/recommend">
+        <div class="section-label">Pick your vibes — choose at least 3</div>
+        <div class="chips">
+          {% for genre in genres %}
+          <div class="chip-wrap">
+            <input type="checkbox" name="genres" value="{{ genre }}" id="g_{{ genre }}">
+            <label for="g_{{ genre }}">{{ genre }}</label>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-label">Describe your taste (optional)</div>
+        <textarea name="custom" placeholder="e.g. slow burn stories, piano instrumentals, mind-bending plots, books about resilience..."></textarea>
+
+        <button class="btn" type="submit">✦ Match My Vibe</button>
+        <p class="hint">The more you share, the better the match</p>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

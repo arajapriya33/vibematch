@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeMatch — Results</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #07070f;
+      color: #f0f0f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .page { max-width: 860px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; flex-wrap: wrap; gap: 12px; }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .logo-name {
+      font-size: 20px; font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .back {
+      padding: 9px 18px; background: #0f0f1e; border: 1px solid #252540;
+      border-radius: 9px; color: #777; text-decoration: none;
+      font-size: 13px; transition: all .15s; font-family: 'Inter', sans-serif;
+    }
+    .back:hover { border-color: #7c3aed; color: #a78bfa; }
+    .vibe-bar { background: #0f0f1e; border: 1px solid #1e1e3a; border-radius: 16px; padding: 20px 24px; margin-bottom: 40px; }
+    .vibe-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #444; margin-bottom: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag {
+      background: #2d1b6933; border: 1px solid #7c3aed55;
+      color: #c4b5fd; padding: 5px 13px; border-radius: 14px; font-size: 12px;
+    }
+    .section { margin-bottom: 44px; }
+    .section-head {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 17px; font-weight: 600; margin-bottom: 18px; color: #e0e0e0;
+    }
+    .section-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .icon-movie { background: #1a1040; }
+    .icon-series { background: #0a1f20; }
+    .icon-book { background: #1a150a; }
+    .icon-music { background: #1a0a1a; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .item {
+      background: #0f0f1e; border: 1px solid #1e1e3a;
+      border-radius: 16px; padding: 20px 22px;
+      transition: border-color .15s, transform .15s;
+      position: relative; overflow: hidden;
+    }
+    .item::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+      opacity: 0; transition: opacity .15s;
+    }
+    .item:hover { border-color: #7c3aed44; transform: translateY(-3px); }
+    .item:hover::before { opacity: 1; }
+    .item-rank { font-size: 11px; color: #444; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
+    .item-title { font-size: 15px; font-weight: 600; color: #f5f5f5; margin-bottom: 9px; line-height: 1.4; }
+    .item-reason { font-size: 13px; color: #555; line-height: 1.65; }
+    .footer { text-align: center; padding: 24px 0 8px; font-size: 12px; color: #2a2a4a; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <div class="logo">
+        <div class="logo-icon">✦</div>
+        <span class="logo-name">VibeMatch</span>
+      </div>
+      <a href="/" class="back">← New search</a>
+    </div>
+
+    <div class="vibe-bar">
+      <div class="vibe-lbl">Your vibe</div>
+      <div class="tags">
+        {% for genre in selected_genres %}
+        <span class="tag">{{ genre }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-icon icon-movie">🎬</div> Movies</div>
+      <div class="cards">
+        {% for item in results.movies %}
+        <div class="item">
+          <div class="item-rank">#{{ loop.index }}</div>
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-reason">{{ item.reason }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-icon icon-series">📺</div> Series</div>
+      <div class="cards">
+        {% for item in results.series %}
+        <div class="item">
+          <div class="item-rank">#{{ loop.index }}</div>
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-reason">{{ item.reason }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-icon icon-book">📚</div> Books</div>
+      <div class="cards">
+        {% for item in results.books %}
+        <div class="item">
+          <div class="item-rank">#{{ loop.index }}</div>
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-reason">{{ item.reason }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><div class="section-icon icon-music">🎵</div> Music</div>
+      <div class="cards">
+        {% for item in results.music %}
+        <div class="item">
+          <div class="item-rank">#{{ loop.index }}</div>
+          <div class="item-title">{{ item.title }}</div>
+          <div class="item-reason">{{ item.reason }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="footer">VibeMatch — Powered by AI</div>
+  </div>
+</body>
+</html>
